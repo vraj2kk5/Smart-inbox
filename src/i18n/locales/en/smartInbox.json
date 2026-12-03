@@ -1,0 +1,171 @@
+{
+  "app": {
+    "title": "Smart Inbox & Automation",
+    "mockModeBadge": "Mock Mode (Simulated)",
+    "mockModeTooltip": "All Instagram messages, AI replies, and automation runs are simulated locally. Switch VITE_API_MODE=live to connect to a real backend.",
+    "theme": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "realtime": {
+      "connected": "Live updates connected",
+      "reconnecting": "Reconnecting to live stream...",
+      "offline": "Live updates offline"
+    }
+  },
+  "nav": {
+    "inbox": "Inbox",
+    "approvals": "Approvals",
+    "automation": "Automation",
+    "rules": "Rules",
+    "activity": "Activity",
+    "knowledgeBase": "Knowledge Base",
+    "settings": "Settings"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Retry",
+    "save": "Save",
+    "saveDraft": "Save as draft",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "confirm": "Confirm",
+    "close": "Close",
+    "search": "Search",
+    "all": "All",
+    "none": "None",
+    "simulated": "Simulated",
+    "unsavedChanges": "You have unsaved changes. Leave without saving?"
+  },
+  "modes": {
+    "MANUAL": {
+      "label": "Manual",
+      "description": "Human agents write and send every reply."
+    },
+    "SMART_REPLY": {
+      "label": "Smart Reply",
+      "description": "AI drafts suggestions; a human reviews and sends."
+    },
+    "RULE_BASED": {
+      "label": "Rule-Based Auto",
+      "description": "Backend sends predefined replies when rules match."
+    },
+    "AI_AUTO": {
+      "label": "AI Auto Reply",
+      "description": "Backend generates and sends AI replies automatically where permitted."
+    }
+  },
+  "inbox": {
+    "title": "Unified Inbox",
+    "allAccounts": "All accounts",
+    "searchPlaceholder": "Search conversations or handles...",
+    "filters": {
+      "status": "Status",
+      "open": "Open",
+      "resolved": "Resolved",
+      "unreadOnly": "Unread only",
+      "assignee": "Assignee",
+      "unassigned": "Unassigned",
+      "assignedToMe": "Assigned to me"
+    },
+    "emptyList": "No conversations match your filters.",
+    "selectConversation": "Select a conversation to view messages",
+    "loadOlder": "Load older messages",
+    "newMessagesJump": "New messages",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "handOffToHuman": "Hand off to human",
+    "pauseAutomation": "Pause automation",
+    "resumeAutomation": "Resume automation",
+    "automationPausedBanner": "Automation is paused for this conversation (human takeover).",
+    "window": {
+      "open": "24h window open ({{time}} left)",
+      "closed": "24h messaging window closed",
+      "humanAgentAvailable": "Use Human Agent tag (7-day window)",
+      "humanAgentActive": "Sending as Human Agent (7-day window)",
+      "closedExplanation": "Standard messaging window has expired. Automated replies are blocked by platform policy."
+    },
+    "composer": {
+      "placeholder": "Type a reply... (Enter to send, Shift+Enter for new line)",
+      "send": "Send",
+      "aiSmartReply": "AI Smart Reply",
+      "attachSimulated": "Attach file (Simulated)",
+      "draftSaved": "Draft saved",
+      "failedRetry": "Failed to send. Retry?"
+    },
+    "senderType": {
+      "HUMAN": "Human",
+      "RULE": "Rule",
+      "AI": "AI-generated",
+      "CUSTOMER": "Customer"
+    },
+    "context": {
+      "customerInfo": "Customer Info",
+      "tags": "Tags",
+      "addTag": "Add tag...",
+      "internalNotes": "Internal Notes",
+      "internalOnlyNotice": "Internal only — never sent to customers",
+      "notesPlaceholder": "Add private team notes about this customer...",
+      "automationControl": "Automation Control",
+      "whyThisMode": "Why is this mode active?",
+      "recentActivity": "Recent Automation Activity"
+    }
+  },
+  "smartReply": {
+    "title": "AI Smart Reply",
+    "subtitle": "AI-generated suggestions — always review before sending",
+    "tone": "Tone",
+    "language": "Response language",
+    "tones": {
+      "professional": "Professional",
+      "friendly": "Friendly",
+      "formal": "Formal",
+      "conversational": "Conversational"
+    },
+    "generate": "Generate suggestions",
+    "regenerateAll": "Regenerate all",
+    "regenerateOne": "Regenerate",
+    "useSuggestion": "Edit & Use",
+    "approveAndSend": "Approve & Send",
+    "copy": "Copy",
+    "copied": "Copied to clipboard",
+    "reject": "Reject",
+    "rejectPlaceholder": "Optional reason for feedback...",
+    "usesKnowledgeBase": "Uses Business Knowledge Base",
+    "staleWarning": "A new customer message arrived. Consider regenerating suggestions.",
+    "emptyState": "Click Generate to draft 3 AI reply options based on this conversation."
+  },
+  "approvals": {
+    "title": "Human Approval Queue",
+    "subtitle": "Review, edit, or reject queued automated replies before they are sent.",
+    "empty": "No approval requests in this view.",
+    "approveAndSend": "Approve & Send",
+    "editAndApprove": "Edit & Approve",
+    "reject": "Reject",
+    "reassign": "Reassign",
+    "bulkApprove": "Approve selected",
+    "expiresIn": "Window expires in {{time}}",
+    "expired": "Messaging window expired"
+  },
+  "automation": {
+    "dashboardTitle": "Automation Activity",
+    "rulesTitle": "Automation Rules",
+    "settingsTitle": "Automation Settings",
+    "historyTitle": "Execution History",
+    "masterSwitch": "Global Automation Master Switch",
+    "masterSwitchOffNotice": "Global automation is OFF. All conversations are forced to Manual mode.",
+    "newRule": "New Rule",
+    "testRule": "Test Rules (Simulated)"
+  },
+  "knowledgeBase": {
+    "title": "Business Knowledge Base",
+    "subtitle": "Manage brand profile, FAQs, pricing, and policies used by Smart Reply & AI Auto Reply.",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "testAi": "Test AI with this knowledge"
+  }
+}
