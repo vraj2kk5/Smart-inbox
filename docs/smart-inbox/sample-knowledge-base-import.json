@@ -1,0 +1,39 @@
+{
+  "entries": [
+    {
+      "category": "products",
+      "title": "Barrier Repair Night Cream",
+      "content": "Barrier Repair Night Cream (50ml) is $54 USD. Formulated with 5% panthenol and ceramides for overnight moisture recovery.",
+      "keywords": ["night cream", "cream", "ceramides", "panthenol", "overnight"],
+      "usedInAiReplies": true
+    },
+    {
+      "category": "pricing",
+      "title": "Student & Healthcare Discount",
+      "content": "Students and healthcare workers receive 15% off all orders after quick ID verification at checkout.",
+      "keywords": ["student", "healthcare", "nurse", "doctor", "id discount"],
+      "usedInAiReplies": true
+    },
+    {
+      "category": "policies",
+      "title": "Damaged or Missing Package Replacement",
+      "content": "If your order arrives damaged or goes missing in transit, send us a photo and order number within 14 days for a free instant replacement.",
+      "keywords": ["damaged", "broken", "missing", "lost", "leak", "replace"],
+      "usedInAiReplies": true
+    },
+    {
+      "category": "faq",
+      "title": "Shelf Life & Storage",
+      "content": "Unopened products stay fresh for 24 months. Once opened, use within 12 months and store away from direct sunlight.",
+      "keywords": ["expire", "expiration", "shelf life", "storage", "sunlight"],
+      "usedInAiReplies": true
+    },
+    {
+      "category": "custom",
+      "title": "Creator & PR Collabs",
+      "content": "For creator gifting, UGC, or PR collaborations, please send your Instagram handle and media kit to collabs@luminaskincare.demo.",
+      "keywords": ["collab", "pr", "gifting", "influencer", "ugc", "sponsor"],
+      "usedInAiReplies": true
+    }
+  ]
+}
