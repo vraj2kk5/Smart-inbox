@@ -7,12 +7,18 @@ import { toast } from 'sonner';
 import {
   Download,
   Edit,
+  MapPin,
   Plus,
   Search,
   Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
+import {
+  LOCATION_TIMEZONES,
+  formatBusinessHoursForTimezone,
+  formatCurrentTimeInTimezone,
+} from '@/shared/utils/timezoneHours';
 import { knowledgeBaseApi } from '@/services/api/knowledgeBaseApi';
 import { smartReplyApi } from '@/services/api/smartReplyApi';
 import { queryKeys } from '@/services/api/queryClient';
@@ -304,9 +310,59 @@ export function KnowledgeBasePage() {
                 <Label htmlFor="kb-hours">Business Hours</Label>
                 <Input id="kb-hours" {...profileForm.register('businessHours')} />
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="kb-tz">Timezone</Label>
-                <Input id="kb-tz" {...profileForm.register('timezone')} />
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label>Location / Timezone</Label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const detected =
+                        Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+                      profileForm.setValue('timezone', detected, { shouldDirty: true });
+                      profileForm.setValue(
+                        'businessHours',
+                        formatBusinessHoursForTimezone(detected),
+                        { shouldDirty: true },
+                      );
+                      toast.info(`Updated timing for ${detected}`);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                  >
+                    <MapPin className="h-3 w-3" />
+                    Auto-detect location
+                  </button>
+                </div>
+                <Select
+                  value={profileForm.watch('timezone')}
+                  onValueChange={(tz) => {
+                    profileForm.setValue('timezone', tz, { shouldDirty: true });
+                    profileForm.setValue('businessHours', formatBusinessHoursForTimezone(tz), {
+                      shouldDirty: true,
+                    });
+                  }}
+                >
+                  <SelectTrigger data-testid="kb-timezone-select">
+                    <SelectValue placeholder="Select location..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {!LOCATION_TIMEZONES.some(
+                      (opt) => opt.value === profileForm.watch('timezone'),
+                    ) &&
+                      profileForm.watch('timezone') && (
+                        <SelectItem value={profileForm.watch('timezone')}>
+                          {profileForm.watch('timezone')}
+                        </SelectItem>
+                      )}
+                    {LOCATION_TIMEZONES.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-[11px] text-muted-foreground">
+                  Local time now: {formatCurrentTimeInTimezone(profileForm.watch('timezone'))}
+                </p>
               </div>
               <Button type="submit" className="w-full" disabled={saveProfile.isPending}>
                 Save Profile
