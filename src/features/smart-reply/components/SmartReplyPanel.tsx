@@ -92,6 +92,16 @@ export function SmartReplyPanel({
     },
   });
 
+  // Auto-generate suggestions when panel opens or conversation changes
+  const autoGenConvRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (autoGenConvRef.current !== conversationId) {
+      autoGenConvRef.current = conversationId;
+      generateMutation.mutate();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId]);
+
   const feedbackMutation = useMutation({
     mutationFn: (payload: { suggestionId: string; action: 'approved' | 'rejected'; reason?: string }) =>
       smartReplyApi.sendFeedback(conversationId, requestId ?? 'req-local', payload),
@@ -211,6 +221,13 @@ export function SmartReplyPanel({
           </span>
         </Button>
       </div>
+
+      {disabledSend && (
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs text-destructive">
+          Sending is disabled because the 24h messaging window is closed on this conversation.
+          Select an open conversation (e.g., Maya Patel or Liam Kim) to send.
+        </div>
+      )}
 
       {isStale && (
         <div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-800 dark:text-amber-200">

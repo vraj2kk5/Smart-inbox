@@ -89,3 +89,19 @@ All checks below ran after the final code edit:
 - `npm run build` (`tsc -b && vite build`): **Passed**
 - `npm test` (`vitest run`): **Passed** (6 files, 18/18 tests)
 - `npm run test:e2e` (`playwright test`): **Passed** (3/3 Chromium tests)
+
+---
+
+## 4. Follow-Up Updates & Fixes (Post-Initial Release)
+
+| File | Change | Reason / Rationale |
+| :--- | :--- | :--- |
+| `src/services/mock/mockDb.ts` | Aligned `lastMessage.createdAt` with `human_agent_only` (26h ago) and `closed` (8d ago) window states; removed `'serum'` from `kb-1` pricing keywords. | Prevented recent-looking timestamps on expired windows and prevented non-pricing serum questions (e.g., SPF layering) from matching pricing KB entries. |
+| `src/services/api/smartReplyApi.ts` | Added intent-aware simulated responses (`spf`/`sunscreen`, `restock`, `human`/`agent`); replaced random 1-in-8 failure with deterministic `__simulate_error__` trigger. | Made simulated Smart Reply drafts relevant to the actual customer question and eliminated flaky test/UI failures. |
+| `src/features/smart-reply/components/SmartReplyPanel.tsx` | Auto-generates suggestions when opened; added explicit banner when sending is blocked by closed 24h window. | Improved UX so clicking **AI Smart Reply** immediately drafts 3 options and explains why sending is disabled on expired threads. |
+| `src/features/automation/routes/AutomationSettingsPage.tsx` | Invalidated `['conversation']` query alongside `['conversations']` on save. | Ensured the chat header badge updates immediately when automation settings change. |
+| `src/features/smart-inbox/components/ContactContextPanel.tsx` | Added warning toast when `AI_AUTO` override is selected before `aiAutoConfirmed` is checked in Settings. | Clarified why `AI_AUTO` falls back to `SMART_REPLY` until safety confirmation is acknowledged. |
+| `src/services/mock/mockIncomingSimulator.ts` & `src/features/smart-inbox/components/ChatThreadPanel.tsx` | Added **Simulate Customer DM** bar (`API_MODE === 'mock'`) and `simulateIncomingCustomerDm` runner; clarified 7-day Meta API closed-window banner. | Enabled end-to-end testing of `AI_AUTO` and `RULE_BASED` auto-replies directly in the Inbox in Mock Mode. |
+| `src/services/api/smartReplyApi.ts` | Added specific shipping destination answers (e.g. Germany/EU, US/UK/Canada) in `buildSimulatedSuggestions`. | Gives direct yes/no answers to "Do you ship to X?" questions instead of generic shipping policy text. |
+| `src/features/smart-inbox/components/ChatThreadPanel.tsx` | Added `URL.createObjectURL(file)` `previewUrl` on attached files, rendered attachment chips as clickable `<a target="_blank">` links, and cleared attachments after Smart Reply sends. | Fixed attachments in sent messages not opening when clicked. |
+| `src/services/mock/mockDb.ts` | Added 6 Knowledge Base Q&A entries (`kb-5` to `kb-10`: SPF routine, vegan/cruelty-free, discount/promo, acne/rosacea/patch test, express/customs, gift cards) and 6 corresponding customer question snippets. | Expanded mock Q&A coverage for Smart Reply, AI Auto Reply, and Knowledge Base testing. |

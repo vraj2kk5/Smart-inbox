@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { ArrowLeft, Bot, Lock, Plus, Tag, X } from 'lucide-react';
 import { cn } from '@/shared/utils/cn';
 import { formatRelativeTime } from '@/shared/utils/formatTime';
@@ -242,14 +243,19 @@ export function ContactContextPanel() {
             <label className="text-xs font-medium">Conversation Override</label>
             <Select
               value={conversation.automation.overrideMode ?? 'inherit'}
-              onValueChange={(val) =>
+              onValueChange={(val) => {
+                if (val === 'AI_AUTO' && !settings?.global.aiAutoConfirmed) {
+                  toast.warning(
+                    'Enable the "AI Auto Reply Safety Confirmation" checkbox in Settings first, otherwise it falls back to Smart Reply.',
+                  );
+                }
                 patchConv.mutate({
                   id: conversation.id,
                   input: {
                     automationOverride: val === 'inherit' ? null : (val as AutomationMode),
                   },
-                })
-              }
+                });
+              }}
             >
               <SelectTrigger className="h-8 text-xs">
                 <SelectValue />

@@ -98,7 +98,7 @@ export const mockKnowledgeBase: KnowledgeBaseData = {
       title: 'Hydra-Barrier Serum Pricing',
       content:
         'Hydra-Barrier Serum (30ml) is $48 USD. Our 3-step Sensitive Skin Bundle is $112 USD (saves 18%).',
-      keywords: ['price', 'cost', 'serum', 'bundle', 'how much'],
+      keywords: ['price', 'cost', 'pricing', 'bundle', 'how much'],
       usedInAiReplies: true,
       updatedAt: minsAgo(240),
     },
@@ -131,6 +131,66 @@ export const mockKnowledgeBase: KnowledgeBaseData = {
       keywords: ['restock', 'wholesale', 'stock', 'partner'],
       usedInAiReplies: false,
       updatedAt: minsAgo(4320),
+    },
+    {
+      id: 'kb-5',
+      category: 'faq',
+      title: 'SPF Layering & Routine Order',
+      content:
+        'Yes! Apply Oat Cleanser first, then 2–3 drops of Hydra-Barrier Serum on damp skin, wait 30 seconds, and follow with moisturizer and daily SPF (no pilling).',
+      keywords: ['spf', 'sunscreen', 'layer', 'routine', 'morning', 'night', 'order'],
+      usedInAiReplies: true,
+      updatedAt: minsAgo(900),
+    },
+    {
+      id: 'kb-6',
+      category: 'faq',
+      title: 'Vegan & Cruelty-Free Certification',
+      content:
+        'Yes, 100% of Lumina Skincare products are vegan, cruelty-free (Leaping Bunny certified), and formulated without parabens, sulfates, or synthetic dyes.',
+      keywords: ['vegan', 'cruelty', 'animal', 'testing', 'paraben', 'clean'],
+      usedInAiReplies: true,
+      updatedAt: minsAgo(1100),
+    },
+    {
+      id: 'kb-7',
+      category: 'pricing',
+      title: 'First-Order Discount & Promo Codes',
+      content:
+        'Yes! Use code GLOW15 at checkout for 15% off your first order, or subscribe to auto-refill every 60 days to save 20% on every delivery.',
+      keywords: ['discount', 'promo', 'code', 'coupon', 'off', 'subscribe', 'refill'],
+      usedInAiReplies: true,
+      updatedAt: minsAgo(600),
+    },
+    {
+      id: 'kb-8',
+      category: 'faq',
+      title: 'Acne-Prone, Rosacea & Patch Testing',
+      content:
+        'Our formulas are non-comedogenic and safe for acne-prone or rosacea-prone skin. We recommend a 24-hour patch test on your inner forearm before full use.',
+      keywords: ['acne', 'rosacea', 'breakout', 'clog', 'patch', 'eczema'],
+      usedInAiReplies: true,
+      updatedAt: minsAgo(1800),
+    },
+    {
+      id: 'kb-9',
+      category: 'policies',
+      title: 'Express Shipping & Customs Duties',
+      content:
+        'Express 1–2 day air shipping is $14 USD. All EU & UK orders ship DDP (Delivered Duty Paid), so there are no surprise customs fees at delivery.',
+      keywords: ['express', 'customs', 'duty', 'duties', 'tax', 'fast'],
+      usedInAiReplies: true,
+      updatedAt: minsAgo(2100),
+    },
+    {
+      id: 'kb-10',
+      category: 'products',
+      title: 'Gift Cards & Gift Wrapping',
+      content:
+        'Yes! Digital gift cards ($25–$200) are delivered instantly via email, and complimentary botanical gift wrapping can be selected at checkout.',
+      keywords: ['gift', 'card', 'wrap', 'present', 'birthday'],
+      usedInAiReplies: true,
+      updatedAt: minsAgo(2500),
     },
   ],
 };
@@ -292,6 +352,12 @@ const SAMPLE_SNIPPETS = [
   'Are you restocking the Oat Cleanser this week?',
   'Thanks so much, that worked!',
   'Can I speak to a human representative please?',
+  'Are your products vegan and cruelty-free?',
+  'Do you have any first-order discount or promo code?',
+  'Can I use the serum with acne-prone or rosacea skin?',
+  'Do you offer gift cards or gift wrapping?',
+  'Are there extra customs duties for EU orders?',
+  'What is the morning routine order with SPF?',
 ];
 
 export const mockMessagesByConversation: Record<string, Message[]> = {};
@@ -307,7 +373,7 @@ function buildInitialConversations(): Conversation[] {
     const handle = `@${first.toLowerCase()}.${last.toLowerCase()}${i > 14 ? i : ''}`;
     const account = mockAccounts[i % mockAccounts.length];
     const snippet = SAMPLE_SNIPPETS[i % SAMPLE_SNIPPETS.length];
-    const minutes = i * 11 + 2;
+    let minutes = i * 11 + 2;
 
     // Varied messaging windows for realistic Meta policy states
     let windowState: 'open' | 'human_agent_only' | 'closed' = 'open';
@@ -315,14 +381,16 @@ function buildInitialConversations(): Conversation[] {
     let humanAgentExpiresAt: string | undefined = hoursFromNow(160);
 
     if (i === 2) {
-      // 24h expired, within 7-day human agent window
+      // 24h expired (last customer message 26h ago), within 7-day human agent window
       windowState = 'human_agent_only';
+      minutes = 60 * 26;
       expiresAt = minsAgo(120);
       humanAgentExpiresAt = hoursFromNow(96);
     } else if (i === 4 || i % 25 === 24) {
-      // Completely closed (>7 days)
+      // Completely closed (last customer message >7 days ago)
       windowState = 'closed';
-      expiresAt = minsAgo(60 * 24 * 8);
+      minutes = 60 * 24 * 8;
+      expiresAt = minsAgo(60 * 24 * 7);
       humanAgentExpiresAt = minsAgo(60 * 24);
     }
 

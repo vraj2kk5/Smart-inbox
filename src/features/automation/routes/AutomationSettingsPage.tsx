@@ -36,6 +36,7 @@ export function AutomationSettingsPage() {
     onSuccess: (next) => {
       qc.setQueryData(queryKeys.automationSettings, next);
       void qc.invalidateQueries({ queryKey: ['conversations'] });
+      void qc.invalidateQueries({ queryKey: ['conversation'] });
       toast.success('Automation settings saved');
     },
   });

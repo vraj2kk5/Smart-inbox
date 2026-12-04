@@ -13,8 +13,6 @@ import type {
   SmartReplyTone,
 } from '@/types/smartInbox';
 
-let smartReplyCallCounter = 0;
-
 function buildSimulatedSuggestions(
   conversationId: string,
   req: SmartReplyRequest,
@@ -39,7 +37,25 @@ function buildSimulatedSuggestions(
     category: m.category,
   }));
 
-  const kbHint = kbMatches[0]?.content ?? 'We offer 1–2 day shipping and 30-day returns on all orders.';
+  let kbHint = kbMatches[0]?.content;
+  if (/\b(germany|france|spain|italy|europe|eu)\b/i.test(lastCustomerMsg) && /\b(ship|shipping|deliver|delivery)\b/i.test(lastCustomerMsg)) {
+    kbHint =
+      'Yes, we ship to Germany and across the EU! Orders ship within 1–2 business days (3–5 days EU delivery) with free EU shipping on orders over $60.';
+  } else if (/\b(ship to|deliver to)\b/i.test(lastCustomerMsg)) {
+    kbHint =
+      'Yes, we ship to the US, EU (including Germany), UK, and Canada! Orders ship within 1–2 business days with free US & EU shipping over $60.';
+  } else if (!kbHint) {
+    if (/\b(spf|sunscreen|layer|under)\b/i.test(lastCustomerMsg)) {
+      kbHint =
+        'Yes! Apply 2–3 drops of Hydra-Barrier Serum on damp skin, wait 30 seconds to absorb, and follow with your daily SPF without pilling.';
+    } else if (/\b(restock|stock|available)\b/i.test(lastCustomerMsg)) {
+      kbHint = 'Yes — sold-out items restock every Tuesday at 10 AM EST.';
+    } else if (/\b(human|agent|representative|person)\b/i.test(lastCustomerMsg)) {
+      kbHint = 'I am connecting you with a human team member right away.';
+    } else {
+      kbHint = 'We offer 1–2 day shipping and 30-day returns on all orders.';
+    }
+  }
 
   const langPrefix =
     req.language.toLowerCase().startsWith('es')
@@ -96,9 +112,7 @@ export const smartReplyApi = {
     }
 
     return withMockLatency(() => {
-      smartReplyCallCounter += 1;
-      // Occasionally simulate a transient error (~1 in 8 calls) unless instruction asks to skip
-      if (smartReplyCallCounter % 8 === 0) {
+      if (request.instruction === '__simulate_error__') {
         throw makeMockError(
           503,
           'AI_SUGGESTION_TIMEOUT',
@@ -111,7 +125,7 @@ export const smartReplyApi = {
         status: 'ready',
         suggestions: buildSimulatedSuggestions(conversationId, request),
       };
-    }, 250, 500);
+    }, 200, 400);
   },
 
   async sendFeedback(

@@ -11,6 +11,7 @@ import {
   Check,
   CheckCheck,
   Clock,
+  FlaskConical,
   Hand,
   Info,
   Loader2,
@@ -29,11 +30,14 @@ import {
   formatMessageTime,
   formatRemainingTime,
 } from '@/shared/utils/formatTime';
+import { API_MODE } from '@/services/api/apiClient';
 import { mockAgents } from '@/services/mock/mockDb';
+import { simulateIncomingCustomerDm } from '@/services/mock/mockIncomingSimulator';
 import { approvalsApi } from '@/services/api/approvalsApi';
 import { queryKeys } from '@/services/api/queryClient';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
+import { Input } from '@/shared/ui/input';
 import { Textarea } from '@/shared/ui/textarea';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
@@ -98,7 +102,25 @@ export function ChatThreadPanel() {
   const [attachments, setAttachments] = useState<MessageAttachment[]>([]);
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [hasNewUnreadBelow, setHasNewUnreadBelow] = useState(false);
+  const [simBarOpen, setSimBarOpen] = useState(false);
+  const [simCustomerText, setSimCustomerText] = useState('Hi! How much is the Hydra-Barrier Serum?');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const simulateIncomingMutation = useMutation({
+    mutationFn: (text: string) => simulateIncomingCustomerDm(selectedConversationId!, text),
+    onSuccess: (res) => {
+      void qc.invalidateQueries({ queryKey: queryKeys.messages(selectedConversationId ?? '') });
+      void qc.invalidateQueries({ queryKey: queryKeys.conversation(selectedConversationId ?? '') });
+      void qc.invalidateQueries({ queryKey: ['conversations'] });
+      void qc.invalidateQueries({ queryKey: ['approvals'] });
+      void qc.invalidateQueries({ queryKey: ['automation'] });
+      if (res.outcome === 'smart_reply_ready') {
+        setSmartReplyOpen(true);
+      }
+      toast.info(res.detail);
+      setSimBarOpen(false);
+    },
+  });
 
   const messages = useMemo<Message[]>(() => {
     if (!msgPages) return [];
@@ -210,9 +232,9 @@ export function ChatThreadPanel() {
       },
       {
         onSuccess: () => {
+          setAttachments([]);
           if (!overrideText) {
             clearComposerDraft(selectedConversationId);
-            setAttachments([]);
           }
         },
       },
@@ -253,6 +275,7 @@ export function ChatThreadPanel() {
         name: file.name,
         sizeBytes: file.size,
         mimeType: file.type,
+        previewUrl: URL.createObjectURL(file),
         simulated: true,
       },
     ]);
@@ -512,15 +535,28 @@ export function ChatThreadPanel() {
                         {msg.content}
                         {msg.attachments && msg.attachments.length > 0 && (
                           <div className="mt-1.5 flex flex-wrap gap-1">
-                            {msg.attachments.map((att) => (
-                              <span
-                                key={att.id}
-                                className="inline-flex items-center gap-1 rounded bg-black/15 px-2 py-0.5 text-xs"
-                              >
-                                <Paperclip className="h-3 w-3" />
-                                {att.name}
-                              </span>
-                            ))}
+                            {msg.attachments.map((att) =>
+                              att.previewUrl ? (
+                                <a
+                                  key={att.id}
+                                  href={att.previewUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded bg-black/20 hover:bg-black/30 px-2 py-0.5 text-xs underline underline-offset-2 transition-colors"
+                                >
+                                  <Paperclip className="h-3 w-3" />
+                                  {att.name}
+                                </a>
+                              ) : (
+                                <span
+                                  key={att.id}
+                                  className="inline-flex items-center gap-1 rounded bg-black/15 px-2 py-0.5 text-xs"
+                                >
+                                  <Paperclip className="h-3 w-3" />
+                                  {att.name}
+                                </span>
+                              ),
+                            )}
                           </div>
                         )}
                       </div>
@@ -643,7 +679,11 @@ export function ChatThreadPanel() {
       <div className="border-t bg-card p-3 space-y-2">
         {windowState !== 'open' && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/50 px-3 py-2 text-xs">
-            <span className="text-muted-foreground">{t('inbox.window.closedExplanation')}</span>
+            <span className="text-muted-foreground">
+              {windowState === 'closed'
+                ? '7-day Meta API window has expired. Instagram blocks all API replies (even manual admin messages) after 7 days — reply directly in Instagram / Meta Business Suite if needed.'
+                : t('inbox.window.closedExplanation')}
+            </span>
             {windowState === 'human_agent_only' && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -705,6 +745,28 @@ export function ChatThreadPanel() {
           data-testid="message-composer"
         />
 
+        {API_MODE === 'mock' && simBarOpen && (
+          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-2">
+            <Input
+              value={simCustomerText}
+              onChange={(e) => setSimCustomerText(e.target.value)}
+              placeholder="Type a simulated incoming customer DM..."
+              className="h-8 text-xs bg-background"
+              data-testid="simulate-dm-input"
+            />
+            <Button
+              type="button"
+              size="sm"
+              className="h-8 text-xs shrink-0"
+              disabled={!simCustomerText.trim() || simulateIncomingMutation.isPending}
+              onClick={() => simulateIncomingMutation.mutate(simCustomerText)}
+              data-testid="simulate-dm-send-btn"
+            >
+              {simulateIncomingMutation.isPending ? 'Running...' : 'Receive DM (Simulated)'}
+            </Button>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <input
@@ -744,6 +806,19 @@ export function ChatThreadPanel() {
               <Sparkles className="h-3.5 w-3.5 text-sky-500" />
               <span>{t('inbox.composer.aiSmartReply')}</span>
             </Button>
+
+            {API_MODE === 'mock' && (
+              <Button
+                type="button"
+                size="sm"
+                variant={simBarOpen ? 'secondary' : 'outline'}
+                onClick={() => setSimBarOpen(!simBarOpen)}
+                data-testid="toggle-simulate-dm-btn"
+              >
+                <FlaskConical className="h-3.5 w-3.5 text-amber-500" />
+                <span className="hidden sm:inline">Simulate Customer DM</span>
+              </Button>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
